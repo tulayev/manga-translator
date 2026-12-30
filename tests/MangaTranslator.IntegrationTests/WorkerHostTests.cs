@@ -20,7 +20,7 @@ public sealed class WorkerHostTests
             ["Storage:RootPath"] = folder.FullName,
             ["Models:RootPath"] = "folder-that-does-not-exist",
             ["Ollama:BaseUrl"] = "http://127.0.0.1:1",
-            ["Ollama:ModelsByTargetLanguage:en"] = "model",
+            ["Ollama:ModelsByTargetLanguage:en:Name"] = "model",
         });
         builder.Services.AddWorkerServices(builder.Configuration, folder.FullName);
         using var host = builder.Build();

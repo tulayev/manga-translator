@@ -38,6 +38,8 @@ public sealed class OllamaHealthCheckTests
             HealthStatus.Degraded,
             (await CheckAsync(() => throw new TaskCanceledException("timeout"))).Status);
 
+    private static TranslationModelOptions Model(string name) => new() { Name = name };
+
     private static HttpResponseMessage Json(string content) =>
         new(HttpStatusCode.OK) { Content = new StringContent(content, null, "application/json") };
 
@@ -47,7 +49,7 @@ public sealed class OllamaHealthCheckTests
         var check = new OllamaHealthCheck(client, Options.Create(new OllamaOptions
         {
             BaseUrl = client.BaseAddress,
-            ModelsByTargetLanguage = { ["en"] = "model-a:4b", ["ru"] = "model-a:4b", ["uz"] = "model-b:4b" },
+            ModelsByTargetLanguage = { ["en"] = Model("model-a:4b"), ["ru"] = Model("model-a:4b"), ["uz"] = Model("model-b:4b") },
         }));
 
         return await check.CheckHealthAsync(HealthCheckContexts.For(check));

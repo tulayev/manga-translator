@@ -8,6 +8,10 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MangaTranslator.IntegrationTests/MangaTranslator.IntegrationTests.csproj" />
+    <Project Path="tests/MangaTranslator.ModelTests/MangaTranslator.ModelTests.csproj" />
     <Project Path="tests/MangaTranslator.UnitTests/MangaTranslator.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/MangaTranslator.Preview/MangaTranslator.Preview.csproj" />
   </Folder>
 </Solution>

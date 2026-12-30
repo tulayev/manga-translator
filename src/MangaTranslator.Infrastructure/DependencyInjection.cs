@@ -1,15 +1,24 @@
 using MangaTranslator.Application.Accounts;
+using MangaTranslator.Application.Imaging;
 using MangaTranslator.Application.Imports;
+using MangaTranslator.Application.Lettering;
 using MangaTranslator.Application.Monitoring;
+using MangaTranslator.Application.Pages;
 using MangaTranslator.Application.Projects;
+using MangaTranslator.Application.Reading;
 using MangaTranslator.Application.Storage;
+using MangaTranslator.Application.Translation;
 using MangaTranslator.Infrastructure.Accounts;
 using MangaTranslator.Infrastructure.Configuration;
 using MangaTranslator.Infrastructure.Health;
+using MangaTranslator.Infrastructure.Imaging;
 using MangaTranslator.Infrastructure.Imports;
+using MangaTranslator.Infrastructure.Lettering;
 using MangaTranslator.Infrastructure.Monitoring;
 using MangaTranslator.Infrastructure.Persistence;
+using MangaTranslator.Infrastructure.Reading;
 using MangaTranslator.Infrastructure.Storage;
+using MangaTranslator.Infrastructure.Translation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -144,6 +153,36 @@ public static class DependencyInjection
             .AddCheck<OllamaHealthCheck>("ollama", HealthStatus.Degraded, [ReadinessTag])
             .AddCheck<ModelFilesHealthCheck>("model-files", HealthStatus.Degraded, [ReadinessTag]);
 
+        return services;
+    }
+
+    /// <summary>Registers everything needed to translate a page. Requires <see cref="AddLocalModels"/>.</summary>
+    public static IServiceCollection AddPageTranslation(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<ReadingLimits>().Bind(configuration.GetSection(ReadingLimits.SectionName));
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<ReadingLimits>>().Value);
+        services.AddOptions<LetteringLimits>().Bind(configuration.GetSection(LetteringLimits.SectionName));
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<LetteringLimits>>().Value);
+
+        // Models and fonts take long to load, so there is one instance of each.
+        services.AddSingleton<IPageImageCodec, SkiaPageImageCodec>();
+        services.AddSingleton<ITextRegionDetector, ComicTextRegionDetector>();
+        services.AddSingleton<GeneralTextReader>();
+        services.AddSingleton<JapaneseTextReader>();
+        services.AddSingleton<IOcrService, LocalOcrService>();
+        services.AddSingleton<IImageCleanupService, OpenCvImageCleanupService>();
+        services.AddSingleton<ITranslatedTextRenderer, SkiaTranslatedTextRenderer>();
+        services.AddHttpClient<ITranslationService, OllamaTranslationService>((provider, client) =>
+        {
+            var options = provider.GetRequiredService<IOptions<OllamaOptions>>().Value;
+            client.BaseAddress = options.BaseUrl;
+            client.Timeout = options.Timeout;
+        });
+
+        services.AddScoped<PageReader>();
+        services.AddScoped<BlockTranslator>();
+        services.AddScoped<PageLetterer>();
+        services.AddScoped<TranslatePageHandler>();
         return services;
     }
 }

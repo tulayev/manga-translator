@@ -2,7 +2,7 @@
 
 Upload a manga page or a whole manga, choose a language, and get the same manga back with its text translated in place. Everything runs on your own computer, free of charge.
 
-> **Status:** the backend for accounts, uploading and importing works. The web screens and the translation itself are not built yet. Progress is tracked in [docs/README.md](docs/README.md).
+> **Status:** the backend for accounts, uploading and importing works. Translating a page works as a command-line preview. The web screens are not built yet. Progress is tracked in [docs/README.md](docs/README.md).
 
 Target languages: English, Russian and Uzbek.
 
@@ -47,10 +47,20 @@ Open http://localhost:4200. The API reports its own state and that of the worker
 
 Uploads, pages and login keys are stored in the `storage` folder, which is not part of the repository. The HTTP interface is described in [docs/api/openapi.yaml](docs/api/openapi.yaml).
 
+### Translate a page from the command line
+
+A development tool runs the translation without the web app. Ollama and the models are needed, but no database:
+
+```powershell
+dotnet run --project tools/MangaTranslator.Preview -- ru local-samples/out page.png
+```
+
+The target is `en`, `ru` or `uz`. The output folder receives the translated page, a picture with the areas that were found, and a report. Translation into Uzbek is not usable yet, because a suitable model is still being chosen.
+
 ## Test
 
 ```powershell
-dotnet test MangaTranslator.slnx                         # integration tests need Docker
+dotnet test MangaTranslator.slnx                         # needs Docker and the downloaded models
 npm test --prefix src/MangaTranslator.Web -- --watch=false
 pwsh scripts/check-traceability.ps1                      # every requirement has a proof
 ```
@@ -65,3 +75,5 @@ pwsh scripts/check-traceability.ps1                      # every requirement has
 | `translategemma:4b` | Translation | Gemma terms of use |
 
 Models are downloaded by the setup script and are not part of this repository.
+
+Translations are drawn with the font Pangolin, under the [SIL Open Font License](src/MangaTranslator.Infrastructure/Lettering/Fonts/Pangolin-OFL.txt).

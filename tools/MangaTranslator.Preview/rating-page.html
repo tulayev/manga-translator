@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate translations</title>
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 110px; color: #1c1c1c; background: #fff; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 17px; margin: 30px 0 6px; }
+  .entry { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #ddd; flex-wrap: wrap; }
+  .entry span { flex: 1 1 300px; }
+  button { font: inherit; font-size: 15px; padding: 5px 11px; border: 1px solid #888; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+  button[aria-pressed=true] { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  footer { position: fixed; inset: auto 0 0; background: #f3f3f3; border-top: 1px solid #ccc; padding: 12px 16px; }
+  footer div { max-width: 760px; margin: auto; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p><b>Good</b>: natural and correct. <b>Understandable</b>: the meaning is right, but it sounds odd. <b>Wrong</b>: wrong meaning or not real language. Your choices are kept in this browser.</p>
+<main></main>
+<footer><div><span id="progress" role="status"></span><button id="copy">Copy result</button></div></footer>
+<script>
+const page = /*DATA*/null;
+const choices = { g: 'Good', u: 'Understandable', w: 'Wrong' };
+const storageKey = 'ratings ' + page.id;
+const ratings = JSON.parse(localStorage.getItem(storageKey) || '{}');
+const count = page.lines.reduce((sum, line) => sum + line.entries.length, 0);
+const progress = document.getElementById('progress');
+const showProgress = () => progress.textContent = `${Object.keys(ratings).length} of ${count} rated`;
+document.getElementById('title').textContent = page.title;
+page.lines.forEach((line, index) => {
+  const heading = document.createElement('h2');
+  heading.textContent = `${index + 1}. ${line.source}`;
+  document.querySelector('main').append(heading);
+  for (const entry of line.entries) {
+    const row = document.createElement('div');
+    row.className = 'entry';
+    const text = document.createElement('span');
+    text.textContent = entry.text;
+    const group = document.createElement('div');
+    for (const [value, label] of Object.entries(choices)) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.setAttribute('aria-pressed', ratings[entry.id] === value);
+      button.onclick = () => {
+        ratings[entry.id] = value;
+        localStorage.setItem(storageKey, JSON.stringify(ratings));
+        for (const other of group.children) other.setAttribute('aria-pressed', other === button);
+        showProgress();
+      };
+      group.append(button, ' ');
+    }
+    row.append(text, group);
+    document.querySelector('main').append(row);
+  }
+});
+document.getElementById('copy').onclick = async () => {
+  const result = page.id + ': ' + Object.entries(ratings).map(([id, value]) => id + value).join(' ');
+  try {
+    await navigator.clipboard.writeText(result);
+    progress.textContent = 'Copied. Paste it into the chat.';
+  } catch {
+    prompt('Copy this text:', result);
+  }
+};
+showProgress();
+</script>
+</body>
+</html>

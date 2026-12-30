@@ -9,9 +9,21 @@
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="PDFtoImage" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+    <PackageReference Include="OpenCvSharp4" />
+    <PackageReference Include="OpenCvSharp4.official.runtime.linux-x64" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" />
+    <!-- Only two of its bundled models are used, and they must also reach the projects that reference this one. -->
+    <PackageReference Include="RapidOcrNet" GeneratePathProperty="true" ExcludeAssets="build" />
     <PackageReference Include="SharpCompress" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(PkgRapidOcrNet)/models/v5/ch_*.onnx" Link="ocr/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <EmbeddedResource Include="Lettering/Fonts/Pangolin-Regular.ttf" LogicalName="Pangolin-Regular.ttf" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../MangaTranslator.Application/MangaTranslator.Application.csproj" />

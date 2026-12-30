@@ -1,0 +1,54 @@
+# 004: Translation, technical plan
+
+Spec: [spec.md](spec.md) · Decisions: [0004](../../decisions/0004-local-translation-runtime.md), [0009](../../decisions/0009-commercial-use-of-models.md)
+
+## Approach
+
+`TranslateBlocksHandler` in Application decides what needs translating, calls the model, checks each answer and retries. `ITranslationService` only talks to the model.
+
+| Interface | Input | Output |
+|---|---|---|
+| `ITranslationService` | Text, source language, target language, neighbouring lines, attempt number | Raw answer |
+
+The checks on answers belong to Application, so they apply to every future model.
+
+- **Checks:** not empty, right alphabet for the target, not equal to the source, no line that starts an explanation, and no more than 4 times the source length plus 20 characters. Japanese and Chinese sources get a larger allowance, because their text is much shorter. Words that mix alphabets, Turkish letters in Uzbek and code characters such as `}` are refused too.
+- **Endless answers:** Ollama stops a model that repeats itself. This counts as an unusable answer and is tried again. Every other server error fails the page with its reason.
+- **Uzbek:** the variants `'`, `‘`, `’`, `` ` `` and `´` after O or G become ʻ (U+02BB). Elsewhere they become ʼ (U+02BC).
+- **Repeatable answers:** temperature 0 and a fixed seed. A retry uses another seed and a small temperature, since the same request would give the same answer.
+- **Prompts:** TranslateGemma has a fixed, documented format. General models get a short instruction and return JSON in a set structure. A prompt style is part of each model's configuration.
+
+## Configuration
+
+`Ollama:ModelsByTargetLanguage` becomes a list per target language with model name and prompt style. The health check keeps verifying that the models are installed.
+
+## Model comparison
+
+A command in the preview tool translates the fixed lines with every candidate and writes a local page on which the owner rates each translation, and a separate key. The page shows equal translations once, shuffles their order on every line and does not name models. A model with more than 20% refused lines is not shown, because it cannot reach the required 80%.
+
+| Candidate | How it runs | Note |
+|---|---|---|
+| `translategemma:4b`, `gemma3:4b` | Ollama | Gemma terms of use |
+| `gemma4:e2b` | Ollama, 4.6 GB | Reported as Apache-2.0. The larger `e4b` is 6.6 GB and does not fit the 6 GB graphics card. |
+| NeuronAI-Uzbek | Ollama, imported from the publisher's own files | Apache-2.0, based on Qwen3-4B. The newer NeuronAI-4B is non-commercial and excluded. |
+| MADLAD-400 3B | ONNX Runtime, about 3 GB in the published quantized export | Apache-2.0. Tried last, because it needs extra code. |
+
+Each licence is checked at its source before a model becomes a default.
+
+## Failure handling
+
+- Ollama not reachable, model missing, or no answer within the time limit: the page fails with a specific reason.
+- Loading a model takes several seconds, and far longer on the very first run, so the time limit for the first answer is 5 minutes.
+
+## Test approach
+
+| Criteria | Test |
+|---|---|
+| AC-004-01 to 06 | Unit tests with a fake model and a fake HTTP server |
+| AC-004-07 | Manual check with networking disabled |
+| Choosing the models | Manual, judged by the owner |
+
+## Risks
+
+- **Uzbek may stay below the bar.** The first test of `translategemma:4b` was unusable.
+- Context improves tone but may leak neighbouring lines into an answer. The length check catches most of these.

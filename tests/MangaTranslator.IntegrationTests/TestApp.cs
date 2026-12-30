@@ -40,7 +40,7 @@ internal sealed class TestApp : IAsyncDisposable
             ["Storage:RootPath"] = FilesFolder,
             ["Models:RootPath"] = "missing",
             ["Ollama:BaseUrl"] = "http://127.0.0.1:1",
-            ["Ollama:ModelsByTargetLanguage:en"] = "model",
+            ["Ollama:ModelsByTargetLanguage:en:Name"] = "model",
         }).Build();
         _worker = new ServiceCollection()
             .AddSingleton<IConfiguration>(configuration)

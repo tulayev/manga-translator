@@ -21,9 +21,9 @@ This project uses spec-driven development. The specification is written first, c
 |---|---|---|---|
 | 001 | Accounts | 2 | In progress |
 | 002 | Upload and import | 2 | In progress |
-| 003 | Text detection and OCR | 3-4 | Not started |
-| 004 | Translation | 3-4 | Not started |
-| 005 | Cleanup and rendering | 3-4 | Not started |
+| 003 | Text detection and OCR | 3-4 | In progress |
+| 004 | Translation | 3-4 | In progress |
+| 005 | Cleanup and rendering | 3-4 | In progress |
 | 006 | Translation jobs | 5 | Not started |
 | 007 | Viewer and history | 6 | Not started |
 | 008 | Editor and export | 7 | Not started |

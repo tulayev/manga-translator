@@ -31,6 +31,7 @@ public sealed class OllamaHealthCheck(HttpClient httpClient, IOptions<OllamaOpti
         }
 
         var missingModels = options.Value.ModelsByTargetLanguage.Values
+            .Select(model => model.Name)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(model => !installedModels.Contains(model))
             .ToList();

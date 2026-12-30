@@ -1,0 +1,16 @@
+{
+  "English": [
+    ["Don't be afraid, Denji!", "Think happy thoughts!", "I...!"],
+    ["Hey! What are you doing here?", "None of your business. Get lost!", "W-wait! I didn't mean it like that!"],
+    ["I've been looking for you everywhere.", "You idiot! Do you have any idea how worried I was?", "Sorry... I won't do it again."],
+    ["He's fast! I can't keep up with him!", "Behind you! Look out!", "Damn it! We have to get out of here!"],
+    ["If I lose this fight, everyone in the village will die.", "Then don't lose. It's that simple.", "Easy for you to say."],
+    ["Long time no see, Akira. You've grown.", "Who the hell are you?", "Heh. So you've forgotten your own brother."],
+    ["Let's eat! I'm starving!", "Leave some for me!"]
+  ],
+  "Japanese": [
+    ["お前、こんな所で何してんだ？", "関係ないだろ。ほっとけよ！", "待って！そういう意味じゃないの！"],
+    ["後ろだ！危ない！", "くそっ…！速すぎて見えない！"],
+    ["この戦いに負けたら、村のみんなが死ぬ。", "だったら負けなきゃいいだろ。", "いただきます！腹減った〜！"]
+  ]
+}
