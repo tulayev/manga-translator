@@ -1,0 +1,31 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# Node and Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Editors and OS
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+.DS_Store
+
+# Secrets
+.env
+.claude/settings.local.json
+
+# Model weights: downloaded by scripts/setup-models.ps1
+models/*
+!models/manifest.json
+
+# User uploads, generated pages and private test images
+storage/
+local-samples/
