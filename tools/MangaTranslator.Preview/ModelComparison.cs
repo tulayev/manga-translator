@@ -27,7 +27,7 @@ internal static class ModelComparison
 
     private sealed record Candidate(string Model, PromptStyle Style, bool UseContext)
     {
-        public string Name => $"{Model}{(UseContext ? ", with page context" : ", line alone")}";
+        public string Name => $"{Model}{(UseContext ? ", with page context" : ", line alone")}{(Style is PromptStyle.Plain ? ", plain prompt" : string.Empty)}";
     }
 
     public static async Task RunAsync(
@@ -63,7 +63,12 @@ internal static class ModelComparison
     private static IEnumerable<Candidate> CandidatesFor(string model) =>
         model.StartsWith("translategemma", StringComparison.OrdinalIgnoreCase)
             ? [new Candidate(model, PromptStyle.TranslateGemma, false)]
-            : [new Candidate(model, PromptStyle.General, false), new Candidate(model, PromptStyle.General, true)];
+            : 
+            [
+                new Candidate(model, PromptStyle.General, false),
+                new Candidate(model, PromptStyle.General, true),
+                new Candidate(model, PromptStyle.Plain, false),
+            ];
 
     private static BlockTranslator CreateTranslator(HttpClient client, Candidate candidate, Language target)
     {

@@ -34,6 +34,7 @@ public sealed class TranslationCheckerTests
     [Theory]
     [Trait("Requirement", "FR-004-07")]
     [InlineData("Yo'q, bo‘ldi! O`zim g’alaba qilaman", "Yoʻq, boʻldi! Oʻzim gʻalaba qilaman")]
+    [InlineData("Yōq, Ōzim ḡalaba qilaman", "Yoʻq, Oʻzim gʻalaba qilaman")]
     [InlineData("Ma'no va san’at", "Maʼno va sanʼat")]
     [InlineData("U 'xo'p' dedi", "U 'xoʻp' dedi")]
     public void Writes_uzbek_letters_in_one_way(string answer, string expected) =>
@@ -46,6 +47,8 @@ public sealed class TranslationCheckerTests
     [InlineData("Men yetişмайман!")]
     [InlineData("Yūgʻurma, qoʻrqma!")]
     [InlineData("Qoʻrqma!”} id=")]
+    [InlineData("```json")]
+    [InlineData("Donʼt be afraid!")]
     public void Refuses_uzbek_in_another_alphabet_or_with_leftovers(string answer) =>
         Assert.Null(TranslationChecker.Accept("Don't be afraid!", answer, Language.English, Language.Uzbek));
 

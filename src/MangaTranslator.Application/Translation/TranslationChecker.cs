@@ -72,9 +72,11 @@ public static partial class TranslationChecker
         return text;
     }
 
-    private static string LettersOf(string text) => string.Concat(text.Where(char.IsLetter));
+    // Without the Uzbek signs ʻ and ʼ, because spelling them differently does not make a text translated.
+    private static string LettersOf(string text) => string.Concat(text.Where(character =>
+        char.IsLetter(character) && !char.IsBetween(character, '\u02B0', '\u02FF')));
 
-    [GeneratedRegex(@"[{}<>\[\]=\\]")]
+    [GeneratedRegex(@"[{}<>\[\]=\\]|```")]
     private static partial Regex CodeCharacters();
 
     [GeneratedRegex(@"[A-Za-z][\u0400-\u04FF]|[\u0400-\u04FF][A-Za-z]")]

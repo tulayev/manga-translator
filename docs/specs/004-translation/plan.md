@@ -16,7 +16,7 @@ The checks on answers belong to Application, so they apply to every future model
 - **Endless answers:** Ollama stops a model that repeats itself. This counts as an unusable answer and is tried again. Every other server error fails the page with its reason.
 - **Uzbek:** the variants `'`, `‘`, `’`, `` ` `` and `´` after O or G become ʻ (U+02BB). Elsewhere they become ʼ (U+02BC).
 - **Repeatable answers:** temperature 0 and a fixed seed. A retry uses another seed and a small temperature, since the same request would give the same answer.
-- **Prompts:** TranslateGemma has a fixed, documented format. General models get a short instruction and return JSON in a set structure. A prompt style is part of each model's configuration.
+- **Prompts:** TranslateGemma has a fixed, documented format. General models get a short instruction and return JSON in a set structure. A plain style with one sentence exists for small models that such an instruction confuses. A prompt style is part of each model's configuration.
 
 ## Configuration
 

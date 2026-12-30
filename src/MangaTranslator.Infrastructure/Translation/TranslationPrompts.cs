@@ -31,6 +31,9 @@ internal static class TranslationPrompts
         ? JsonSerializer.Serialize(new { page = context, text }, ReadableJson)
         : JsonSerializer.Serialize(new { text }, ReadableJson);
 
+    public static string Plain(string text, Language source, Language target) =>
+        $"Translate from {source} into {target}. Answer only with the translation: {text}";
+
     /// <summary>The wording and the two empty lines before the text are part of the format the model expects.</summary>
     public static string TranslateGemma(string text, Language source, Language target) =>
         $"You are a professional {source} ({source.ToCode()}) to {target} ({target.ToCode()}) translator. "

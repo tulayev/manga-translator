@@ -69,9 +69,12 @@ public sealed class OllamaTranslationService(HttpClient httpClient, IOptions<Oll
             messages.Add(Message("system", TranslationPrompts.GeneralInstruction(request.Source, request.Target)));
         }
 
-        messages.Add(Message("user", isGeneral
-            ? TranslationPrompts.GeneralInput(request.Text, model.UseContext ? request.Context : [])
-            : TranslationPrompts.TranslateGemma(request.Text, request.Source, request.Target)));
+        messages.Add(Message("user", model.PromptStyle switch
+        {
+            PromptStyle.General => TranslationPrompts.GeneralInput(request.Text, model.UseContext ? request.Context : []),
+            PromptStyle.Plain => TranslationPrompts.Plain(request.Text, request.Source, request.Target),
+            _ => TranslationPrompts.TranslateGemma(request.Text, request.Source, request.Target),
+        }));
 
         var body = new JsonObject
         {
@@ -86,9 +89,13 @@ public sealed class OllamaTranslationService(HttpClient httpClient, IOptions<Oll
                 ["num_predict"] = MaxAnswerTokens,
             },
         };
-        if (isGeneral)
+        if (model.PromptStyle is not PromptStyle.TranslateGemma)
         {
             body["think"] = false;
+        }
+
+        if (isGeneral)
+        {
             body["format"] = JsonNode.Parse(
                 """{"type":"object","properties":{"translation":{"type":"string"}},"required":["translation"]}""");
         }

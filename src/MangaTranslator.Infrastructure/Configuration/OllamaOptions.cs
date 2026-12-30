@@ -34,6 +34,9 @@ public enum PromptStyle
     /// <summary>An instruction that asks for a fixed JSON structure.</summary>
     General,
 
+    /// <summary>One short sentence, for small models that are confused by longer instructions.</summary>
+    Plain,
+
     /// <summary>The fixed format that TranslateGemma was trained with.</summary>
     TranslateGemma,
 }
