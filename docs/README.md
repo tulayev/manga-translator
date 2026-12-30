@@ -19,8 +19,8 @@ This project uses spec-driven development. The specification is written first, c
 
 | ID | Feature | Phase | Status |
 |---|---|---|---|
-| 001 | Accounts | 2 | Draft |
-| 002 | Upload and import | 2 | Draft |
+| 001 | Accounts | 2 | In progress |
+| 002 | Upload and import | 2 | In progress |
 | 003 | Text detection and OCR | 3-4 | Not started |
 | 004 | Translation | 3-4 | Not started |
 | 005 | Cleanup and rendering | 3-4 | Not started |
@@ -30,7 +30,7 @@ This project uses spec-driven development. The specification is written first, c
 
 Feature statuses: Not started, Draft, Approved, In progress, Verified.
 
-Phase 0 (specification foundation) and phase 1 (project setup) are complete. Setup is described in [the setup guide](../README.md).
+Phase 0 (specification foundation) and phase 1 (project setup) are complete. Phase 2 (accounts, upload and import) is complete except for its web screens, which belong to phase 6. Setup is described in [the setup guide](../README.md).
 
 ## Workflow
 

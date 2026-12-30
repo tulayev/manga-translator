@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Approved 2026-12-30. This describes the intended design. Phase 1 (project foundation and health checks) is built; the pipeline, accounts and jobs are not.
+Status: Approved 2026-12-30. This describes the intended design. Phases 1 and 2 (foundation, accounts, upload and import) are built; the page pipeline and translation jobs are not.
 
 ## Overview
 
@@ -114,8 +114,8 @@ The development machine has 16 GB of RAM and a 6 GB GPU. Pages are therefore pro
 
 - `/health/live` answers when the process is running.
 - `/health/ready` checks the database. A missing database returns 503.
-- The worker checks the database, Ollama with its configured models, and the model files when it starts, and logs the result.
-- From phase 2, the worker also stores a heartbeat with these results, and `/health/ready` shows them. A stopped worker or missing model returns 200 with the status `Degraded`, because existing projects can still be viewed and edited.
+- The worker checks the database, Ollama with its configured models, and the model files, and logs every change.
+- The worker stores a heartbeat every 15 seconds with these results, and `/health/ready` shows them. A stopped worker or missing model returns 200 with the status `Degraded`, because existing projects can still be viewed and edited.
 
 ## Deployment
 

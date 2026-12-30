@@ -7,4 +7,10 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest</AnalysisLevel>
   </PropertyGroup>
+  <!-- The native image and PDF libraries exist for these systems only. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatform"><_Parameter1>windows</_Parameter1></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatform"><_Parameter1>linux</_Parameter1></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatform"><_Parameter1>macos</_Parameter1></AssemblyAttribute>
+  </ItemGroup>
 </Project>

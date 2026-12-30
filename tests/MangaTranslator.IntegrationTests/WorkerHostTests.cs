@@ -1,36 +1,38 @@
+using MangaTranslator.Application.Monitoring;
 using MangaTranslator.Worker;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 
 namespace MangaTranslator.IntegrationTests;
 
-[Collection(DatabaseCollection.Name)]
-public sealed class WorkerHostTests(DatabaseFixture database)
+public sealed class WorkerHostTests
 {
     [Fact]
-    public async Task Worker_starts_and_reports_missing_models_without_failing()
+    [Trait("Requirement", "FR-002-22")]
+    public async Task Worker_starts_without_models_and_records_what_is_missing()
     {
-        var builder = Host.CreateApplicationBuilder(
-            new HostApplicationBuilderSettings { DisableDefaults = true });
+        var folder = Directory.CreateTempSubdirectory("manga-translator-tests-");
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["ConnectionStrings:Database"] = database.ConnectionString,
+            ["ConnectionStrings:Database"] = await TestDatabase.CreateAsync(),
+            ["Storage:RootPath"] = folder.FullName,
             ["Models:RootPath"] = "folder-that-does-not-exist",
             ["Ollama:BaseUrl"] = "http://127.0.0.1:1",
             ["Ollama:ModelsByTargetLanguage:en"] = "model",
         });
-        builder.Services.AddWorkerServices(builder.Configuration, AppContext.BaseDirectory);
+        builder.Services.AddWorkerServices(builder.Configuration, folder.FullName);
         using var host = builder.Build();
 
         await host.StartAsync();
-        var report = await host.Services.GetRequiredService<HealthCheckService>().CheckHealthAsync();
+        var heartbeat = await WaitForHeartbeatAsync(host.Services);
         await host.StopAsync();
+        folder.Delete(recursive: true);
 
-        Assert.Equal(HealthStatus.Healthy, report.Entries["database"].Status);
-        Assert.Equal(HealthStatus.Degraded, report.Entries["ollama"].Status);
-        Assert.Equal(HealthStatus.Degraded, report.Entries["model-files"].Status);
+        Assert.True(heartbeat.Dependencies.Single(dependency => dependency.Name == "database").IsHealthy);
+        Assert.False(heartbeat.Dependencies.Single(dependency => dependency.Name == "ollama").IsHealthy);
+        Assert.False(heartbeat.Dependencies.Single(dependency => dependency.Name == "model-files").IsHealthy);
     }
 
     [Fact]
@@ -41,5 +43,21 @@ public sealed class WorkerHostTests(DatabaseFixture database)
 
         Assert.DoesNotContain(api.GetReferencedAssemblies(), name => name.Name == worker.GetName().Name);
         Assert.DoesNotContain(worker.GetReferencedAssemblies(), name => name.Name == api.GetName().Name);
+    }
+
+    private static async Task<WorkerHeartbeat> WaitForHeartbeatAsync(IServiceProvider services)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        while (true)
+        {
+            await using var scope = services.CreateAsyncScope();
+            var heartbeats = scope.ServiceProvider.GetRequiredService<IWorkerHeartbeatStore>();
+            if (await heartbeats.GetLatestAsync(timeout.Token) is { } heartbeat)
+            {
+                return heartbeat;
+            }
+
+            await Task.Delay(100, timeout.Token);
+        }
     }
 }

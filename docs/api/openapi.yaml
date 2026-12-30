@@ -1,0 +1,279 @@
+openapi: 3.1.0
+info:
+  title: Manga Translator API
+  version: 0.1.0
+  description: |
+    Requests need the login cookie set by registration or login, except where security is empty.
+    Data-changing requests also need the value of the XSRF-TOKEN cookie in the X-XSRF-TOKEN header.
+    The token must be read again after every login and logout.
+security:
+  - loginCookie: []
+paths:
+  /health/live:
+    get:
+      summary: Whether the API process answers
+      security: []
+      responses:
+        "200": { description: Running, content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }
+  /health/ready:
+    get:
+      summary: Whether the database and the worker are usable
+      security: []
+      responses:
+        "200": { description: Usable, possibly degraded, content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }
+        "503": { description: The database is not available }
+  /api/auth/antiforgery:
+    get:
+      summary: Issue an antiforgery token
+      security: []
+      responses:
+        "204": { description: The XSRF-TOKEN cookie is set }
+  /api/auth/register:
+    post:
+      summary: Create an account and log in
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/Credentials" }
+      responses:
+        "201": { $ref: "#/components/responses/User" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "409": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/auth/login:
+    post:
+      summary: Log in
+      security: []
+      requestBody: { $ref: "#/components/requestBodies/Credentials" }
+      responses:
+        "200": { $ref: "#/components/responses/User" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+  /api/auth/logout:
+    post:
+      summary: Log out in this browser
+      responses:
+        "204": { description: Logged out }
+        "401": { $ref: "#/components/responses/Problem" }
+  /api/auth/me:
+    get:
+      summary: The logged-in user
+      responses:
+        "200": { $ref: "#/components/responses/User" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /api/auth/change-password:
+    post:
+      summary: Change the password and end other logins
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 10, maxLength: 128 }
+      responses:
+        "204": { description: Changed }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /api/auth/delete-account:
+    post:
+      summary: Delete the account with all its projects and images
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        "204": { description: Deleted }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /api/projects:
+    post:
+      summary: Upload images, one archive or one PDF as a new project
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files, targetLanguage]
+              properties:
+                files: { type: array, items: { type: string, format: binary } }
+                targetLanguage: { type: string, enum: [en, ru, uz] }
+                sourceLanguage: { type: string, enum: [auto, ja, en, ru, uz, ko, zh], default: auto }
+                name: { type: string, maxLength: 200 }
+      responses:
+        "202":
+          description: Stored. The import continues in the background.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "413": { $ref: "#/components/responses/Problem" }
+        "415": { $ref: "#/components/responses/Problem" }
+        "429": { $ref: "#/components/responses/Problem" }
+    get:
+      summary: List own projects, newest first
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: One page of results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, pageSize, totalCount]
+                properties:
+                  items: { type: array, items: { $ref: "#/components/schemas/ProjectSummary" } }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  totalCount: { type: integer }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+  /api/projects/{projectId}:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+    get:
+      summary: Status, pages and skipped files of a project
+      responses:
+        "200":
+          description: The project
+          content: { application/json: { schema: { $ref: "#/components/schemas/Project" } } }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+    delete:
+      summary: Delete a project and its files
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /api/projects/{projectId}/pages/{pageId}/source:
+    parameters:
+      - { $ref: "#/components/parameters/ProjectId" }
+      - { name: pageId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: The original image of a page
+      responses:
+        "200":
+          description: The image
+          content:
+            image/png: {}
+            image/jpeg: {}
+            image/webp: {}
+        "401": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+components:
+  securitySchemes:
+    loginCookie: { type: apiKey, in: cookie, name: manga-translator }
+  parameters:
+    ProjectId: { name: projectId, in: path, required: true, schema: { type: string, format: uuid } }
+  requestBodies:
+    Credentials:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email, password]
+            properties:
+              email: { type: string, format: email, maxLength: 254 }
+              password: { type: string, minLength: 10, maxLength: 128 }
+  responses:
+    User:
+      description: The user
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, email]
+            properties:
+              id: { type: string, format: uuid }
+              email: { type: string }
+    Problem:
+      description: What went wrong. For a field at fault, "errors" maps its name to messages.
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              title: { type: string }
+              status: { type: integer }
+              detail: { type: string }
+              errors: { type: object, additionalProperties: { type: array, items: { type: string } } }
+  schemas:
+    Health:
+      type: object
+      required: [status, checks]
+      properties:
+        status: { type: string, enum: [Healthy, Degraded, Unhealthy] }
+        checks:
+          type: array
+          items:
+            type: object
+            required: [name, status]
+            properties:
+              name: { type: string }
+              status: { type: string }
+              description: { type: [string, "null"] }
+    ProjectStatus: { type: string, enum: [importing, ready, importFailed] }
+    ProjectSummary:
+      type: object
+      required: [id, name, status, targetLanguage, sourceLanguage, pageCount, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { $ref: "#/components/schemas/ProjectStatus" }
+        targetLanguage: { type: string }
+        sourceLanguage: { type: string }
+        pageCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    Project:
+      type: object
+      required: [id, name, status, targetLanguage, sourceLanguage, createdAt, pages, skippedFiles]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        status: { $ref: "#/components/schemas/ProjectStatus" }
+        targetLanguage: { type: string }
+        sourceLanguage: { type: string }
+        createdAt: { type: string, format: date-time }
+        failure:
+          type: [object, "null"]
+          properties:
+            reason: { type: string }
+            message: { type: string }
+            reference: { type: [string, "null"], description: Identifies an unexpected failure in the logs }
+        pages:
+          type: array
+          items:
+            type: object
+            required: [id, number, originalName, width, height, sourceImageUrl]
+            properties:
+              id: { type: string, format: uuid }
+              number: { type: integer }
+              originalName: { type: string }
+              width: { type: integer }
+              height: { type: integer }
+              sourceImageUrl: { type: string }
+        skippedFiles:
+          type: array
+          items:
+            type: object
+            required: [originalName, reason, message]
+            properties:
+              originalName: { type: string }
+              reason: { type: string }
+              message: { type: string }

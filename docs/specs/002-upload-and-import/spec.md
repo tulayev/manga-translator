@@ -1,6 +1,6 @@
 # 002: Upload and import
 
-Status: Draft, awaiting owner review
+Status: Approved 2026-12-30
 
 ## Purpose
 

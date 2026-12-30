@@ -7,7 +7,7 @@ Spec: [spec.md](spec.md) · Decision: [0006](../../decisions/0006-cookie-authent
 ASP.NET Core Identity stores users through EF Core. The API signs users in with a cookie. Identity's own endpoints are not used, because they include token and email flows that this product does not have.
 
 - `ApplicationUser` and Identity live in Infrastructure. Domain entities hold only an owner ID.
-- Application defines `ICurrentUser` (the caller's ID) and `IAccountService`. The API and Infrastructure implement them.
+- Application defines `IAccountService`, and Infrastructure implements it. The API reads the user ID from the login and passes it to each use case explicitly, so no use case can forget whose data it works on.
 - Every endpoint requires a login by default through a fallback policy. Registration, login, the antiforgery token and health checks opt out.
 
 ## Interfaces and contracts

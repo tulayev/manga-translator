@@ -1,9 +1,20 @@
+using MangaTranslator.Application.Accounts;
+using MangaTranslator.Application.Imports;
+using MangaTranslator.Application.Monitoring;
+using MangaTranslator.Application.Projects;
+using MangaTranslator.Application.Storage;
+using MangaTranslator.Infrastructure.Accounts;
 using MangaTranslator.Infrastructure.Configuration;
 using MangaTranslator.Infrastructure.Health;
+using MangaTranslator.Infrastructure.Imports;
+using MangaTranslator.Infrastructure.Monitoring;
 using MangaTranslator.Infrastructure.Persistence;
+using MangaTranslator.Infrastructure.Storage;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 
@@ -29,9 +40,78 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString);
         });
 
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<IProjectRepository, ProjectRepository>();
+        services.AddScoped<IImportQueue, ImportQueue>();
+        services.AddScoped<IPendingDeletionQueue, PendingDeletionQueue>();
+        services.AddScoped<IWorkerHeartbeatStore, WorkerHeartbeatStore>();
+
         services.AddHealthChecks()
             .AddDbContextCheck<MangaTranslatorDbContext>("database", HealthStatus.Unhealthy, [ReadinessTag]);
 
+        return services;
+    }
+
+    /// <summary>Registers file storage and upload limits. Used by the API and the worker.</summary>
+    public static IServiceCollection AddProjectStorage(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string contentRootPath)
+    {
+        services.AddOptions<FileStorageOptions>()
+            .Bind(configuration.GetSection(FileStorageOptions.SectionName))
+            .PostConfigure(options => options.RootPath = string.IsNullOrWhiteSpace(options.RootPath)
+                ? string.Empty
+                : Path.GetFullPath(options.RootPath, contentRootPath))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddOptions<UploadLimits>().Bind(configuration.GetSection(UploadLimits.SectionName));
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<UploadLimits>>().Value);
+        return services;
+    }
+
+    /// <summary>Registers user accounts. Used only by the API.</summary>
+    /// <returns>The Identity builder, so that the host can add its sign-in handling.</returns>
+    public static IdentityBuilder AddAccounts(this IServiceCollection services)
+    {
+        services.AddScoped<IAccountService, AccountService>();
+        return services
+            .AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+
+                // Any valid email may be a user name. The address itself is checked by AccountService.
+                options.User.AllowedUserNameCharacters = string.Empty;
+                options.Password.RequiredLength = AccountService.MinPasswordLength;
+                options.Password.RequireDigit = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddEntityFrameworkStores<MangaTranslatorDbContext>();
+    }
+
+    /// <summary>Registers the use cases for uploading and viewing projects. Used only by the API.</summary>
+    public static IServiceCollection AddProjectUploads(this IServiceCollection services)
+    {
+        services.AddScoped<CreateProjectHandler>();
+        services.AddHealthChecks()
+            .AddCheck<WorkerHealthCheck>("worker", HealthStatus.Degraded, [ReadinessTag]);
+        return services;
+    }
+
+    /// <summary>Registers the import use case with its file readers. Used only by the worker.</summary>
+    public static IServiceCollection AddProjectImports(this IServiceCollection services)
+    {
+        services.AddSingleton<IUploadReader, ImageUploadReader>();
+        services.AddSingleton<IUploadReader, ArchiveUploadReader>();
+        services.AddSingleton<IUploadReader, PdfUploadReader>();
+        services.AddSingleton<IImageInspector, SkiaImageInspector>();
+        services.AddScoped<ImportNextProjectHandler>();
+        services.AddScoped<StorageCleanup>();
         return services;
     }
 

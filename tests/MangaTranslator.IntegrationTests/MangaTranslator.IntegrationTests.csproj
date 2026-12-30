@@ -5,10 +5,14 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="System.IO.Hashing" />
     <PackageReference Include="xunit" />
+    <Compile Include="../Shared/**/*.cs" LinkBase="Shared" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="YamlDotNet" />
     <ProjectReference Include="../../src/MangaTranslator.Api/MangaTranslator.Api.csproj" />
     <ProjectReference Include="../../src/MangaTranslator.Worker/MangaTranslator.Worker.csproj" />
   </ItemGroup>

@@ -11,8 +11,11 @@ public static class WorkerServices
         string contentRootPath)
     {
         services.AddPersistence();
+        services.AddProjectStorage(configuration, contentRootPath);
+        services.AddProjectImports();
         services.AddLocalModels(configuration, contentRootPath);
-        services.AddHostedService<DependencyReportService>();
+        services.AddHostedService<HeartbeatService>();
+        services.AddHostedService<ProjectWorkService>();
         return services;
     }
 }

@@ -38,7 +38,10 @@ Application interfaces:
 | `IFileStorage` | Save, open and delete by server-generated key |
 | `IUploadReader` | Turn one upload kind into a sequence of candidate pages. One implementation each for images, archives and PDF. |
 | `IImageInspector` | Check that an image decodes, and return its format, size and orientation |
-| `IProjectRepository` | Load and save projects, always filtered by owner for user requests |
+| `IProjectRepository` | User access to projects, always filtered by owner |
+| `IImportQueue` | Claim, renew, release and finish imports |
+| `IPendingDeletionQueue` | Folders waiting to be deleted |
+| `IWorkerHeartbeatStore` | The latest sign of life from the worker |
 
 | Method and path | Purpose | Success |
 |---|---|---|
@@ -73,6 +76,8 @@ PDF pages are converted to PNG with a long side of 2,400 pixels. One page is hel
 ## Failure handling
 
 - The worker deletes any partial pages before it starts, which makes a repeated import safe.
+- A claim lasts 2 minutes and is renewed during long imports. After a crash, the import restarts once the claim has ended. An orderly shutdown gives the project back at once.
+- The deletion of an upload's files is planned before they are stored and cancelled when the project is saved. An upload that fails halfway is therefore removed after an hour.
 - An import interrupted 3 times is marked as failed, so that a file that crashes the server cannot block the queue forever.
 - Known problems (password, damaged archive, limit, no pages, disk full) have fixed reason codes and readable messages. Anything else gets a general message with an identifier that is also in the log.
 
@@ -91,10 +96,10 @@ PDF pages are converted to PNG with a long side of 2,400 pixels. One page is hel
 | AC-002-02 (ordering), project states, limits | Unit |
 | AC-002-05, 06, 08, 09, 12 | Unit tests on readers with small generated files |
 | AC-002-01, 04, 07, 10, 11, 13, 14, 15, 16 | Integration |
-| AC-002-02 (CBR), AC-002-03 | Integration with small fixture files |
+| AC-002-02 (CBR), AC-002-03 | Integration with generated files |
 | FR-002-21 | Angular component tests in phase 6 |
 
-SharpCompress cannot create RAR files, so the CBR test needs a small committed fixture made from our own generated images.
+SharpCompress cannot create RAR files, so the tests write a minimal RAR 5 archive with uncompressed entries themselves. Compressed and solid RAR archives are therefore not covered by automated tests and need a manual check with a real file.
 
 ## Risks
 

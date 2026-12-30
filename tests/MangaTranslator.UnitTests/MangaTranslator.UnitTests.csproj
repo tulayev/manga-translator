@@ -5,7 +5,10 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="System.IO.Hashing" />
     <PackageReference Include="xunit" />
+    <Compile Include="../Shared/**/*.cs" LinkBase="Shared" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <ProjectReference Include="../../src/MangaTranslator.Infrastructure/MangaTranslator.Infrastructure.csproj" />
   </ItemGroup>

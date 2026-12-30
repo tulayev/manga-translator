@@ -1,6 +1,6 @@
 # 001: Accounts
 
-Status: Draft, awaiting owner review
+Status: Approved 2026-12-30
 
 ## Purpose
 

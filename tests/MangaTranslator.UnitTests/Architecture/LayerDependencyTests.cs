@@ -12,7 +12,8 @@ public sealed class LayerDependencyTests
         var unexpectedReferences = Assembly.Load(assemblyName)
             .GetReferencedAssemblies()
             .Select(reference => reference.Name!)
-            .Where(name => !name.StartsWith("System", StringComparison.Ordinal))
+            .Where(name => !name.StartsWith("System", StringComparison.Ordinal)
+                && name != "Microsoft.Extensions.Logging.Abstractions")
             .Except(allowedLayers);
 
         Assert.Empty(unexpectedReferences);

@@ -2,7 +2,7 @@
 
 Upload a manga page or a whole manga, choose a language, and get the same manga back with its text translated in place. Everything runs on your own computer, free of charge.
 
-> **Status:** the project foundation is in place. Uploading and translating are not built yet. Progress is tracked in [docs/README.md](docs/README.md).
+> **Status:** the backend for accounts, uploading and importing works. The web screens and the translation itself are not built yet. Progress is tracked in [docs/README.md](docs/README.md).
 
 Target languages: English, Russian and Uzbek.
 
@@ -43,7 +43,9 @@ dotnet run --project src/MangaTranslator.Worker
 npm start --prefix src/MangaTranslator.Web
 ```
 
-Open http://localhost:4200. The API reports its state at http://localhost:4200/health/ready. The worker logs at startup whether the database, Ollama and the models are ready.
+Open http://localhost:4200. The API reports its own state and that of the worker at http://localhost:4200/health/ready. In development, both create or update the database tables when they start.
+
+Uploads, pages and login keys are stored in the `storage` folder, which is not part of the repository. The HTTP interface is described in [docs/api/openapi.yaml](docs/api/openapi.yaml).
 
 ## Test
 
