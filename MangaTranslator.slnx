@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MangaTranslator.Api/MangaTranslator.Api.csproj" />
+    <Project Path="src/MangaTranslator.Application/MangaTranslator.Application.csproj" />
+    <Project Path="src/MangaTranslator.Domain/MangaTranslator.Domain.csproj" />
+    <Project Path="src/MangaTranslator.Infrastructure/MangaTranslator.Infrastructure.csproj" />
+    <Project Path="src/MangaTranslator.Worker/MangaTranslator.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MangaTranslator.IntegrationTests/MangaTranslator.IntegrationTests.csproj" />
+    <Project Path="tests/MangaTranslator.UnitTests/MangaTranslator.UnitTests.csproj" />
+  </Folder>
+</Solution>

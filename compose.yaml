@@ -1,0 +1,23 @@
+name: manga-translator
+
+services:
+  database:
+    container_name: manga_translator_db
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: manga_translator
+      POSTGRES_USER: manga_translator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/setup-dev.ps1 first}
+    ports:
+      # 5433 avoids an installed PostgreSQL; loopback keeps the database off the network.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manga_translator -d manga_translator"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  database:

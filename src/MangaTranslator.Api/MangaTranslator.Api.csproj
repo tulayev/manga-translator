@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>manga-translator</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MangaTranslator.Application/MangaTranslator.Application.csproj" />
+    <ProjectReference Include="../MangaTranslator.Infrastructure/MangaTranslator.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

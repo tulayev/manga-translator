@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../MangaTranslator.Domain/MangaTranslator.Domain.csproj" />
+  </ItemGroup>
+</Project>
