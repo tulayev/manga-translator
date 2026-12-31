@@ -88,6 +88,8 @@ The choice is made from a fixed set of about 20 manga-style lines, including sho
 - If no model is acceptable for Uzbek, the owner decides whether Uzbek is offered as experimental or postponed.
 - The result is recorded as a decision.
 
+**Result for English and Russian:** `gemma4:e2b` with page context. For Russian, the owner accepted an exception to the rule above. See [decision 0011](../../decisions/0011-gemma4-for-all-languages.md).
+
 **Result for Uzbek:** no model was acceptable. The owner chose to offer it as experimental, with `gemma4:e2b`. See [decision 0010](../../decisions/0010-uzbek-as-experimental.md).
 
 ## Edge cases

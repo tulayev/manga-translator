@@ -1,7 +1,7 @@
 #Requires -Version 7
 <#
 .SYNOPSIS
-Downloads the detection, OCR and translation models. About 9 GB in total.
+Downloads the detection, OCR and translation models. About 5.5 GB in total.
 .DESCRIPTION
 Files come from fixed revisions listed in models/manifest.json and are checked against SHA-256.
 Valid files are kept and partial ones are resumed, so the script can be run again after an interruption.

@@ -1,6 +1,6 @@
 # 0004: Ollama for translation, with a model per target language
 
-Status: Accepted for the runtime; the Uzbek candidates are replaced by [0009](0009-commercial-use-of-models.md), and Uzbek is decided in [0010](0010-uzbek-as-experimental.md)
+Status: Accepted for the runtime; the Uzbek candidates are replaced by [0009](0009-commercial-use-of-models.md), and the models are decided in [0010](0010-uzbek-as-experimental.md) and [0011](0011-gemma4-for-all-languages.md)
 Date: 2026-12-30
 
 ## Context

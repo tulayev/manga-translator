@@ -1,6 +1,6 @@
 # 004: Translation, technical plan
 
-Spec: [spec.md](spec.md) · Decisions: [0004](../../decisions/0004-local-translation-runtime.md), [0009](../../decisions/0009-commercial-use-of-models.md), [0010](../../decisions/0010-uzbek-as-experimental.md)
+Spec: [spec.md](spec.md) · Decisions: [0004](../../decisions/0004-local-translation-runtime.md), [0009](../../decisions/0009-commercial-use-of-models.md), [0010](../../decisions/0010-uzbek-as-experimental.md), [0011](../../decisions/0011-gemma4-for-all-languages.md)
 
 ## Approach
 

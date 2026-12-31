@@ -17,7 +17,7 @@ This project uses spec-driven development. Start with [docs/README.md](docs/READ
 - [Docker](https://www.docker.com/), for PostgreSQL
 - [Ollama](https://ollama.com/download), for the translation model
 - [PowerShell 7](https://learn.microsoft.com/powershell/), for the setup scripts
-- About 10 GB of free disk space for models
+- About 6 GB of free disk space for models
 
 A GPU is optional. Ollama uses a supported one automatically.
 
@@ -27,7 +27,7 @@ Run these from the repository root:
 
 ```powershell
 pwsh scripts/setup-dev.ps1       # creates local secrets and starts PostgreSQL on port 5433
-pwsh scripts/setup-models.ps1    # downloads about 9 GB of models and checks them
+pwsh scripts/setup-models.ps1    # downloads about 5.5 GB of models and checks them
 npm install --prefix src/MangaTranslator.Web
 ```
 
@@ -72,8 +72,7 @@ pwsh scripts/check-traceability.ps1                      # every requirement has
 | `ogkalu/comic-text-and-bubble-detector` | Finding text and bubbles | Apache-2.0 |
 | `monkt/paddleocr-onnx` (PP-OCRv5) | General OCR | Apache-2.0 |
 | `mayocream/manga-ocr-onnx` | Japanese OCR | Apache-2.0 |
-| `translategemma:4b` | Translation into English and Russian | Gemma terms of use |
-| `gemma4:e2b` | Translation into Uzbek | Apache-2.0 |
+| `gemma4:e2b` | Translation | Apache-2.0 |
 
 Models are downloaded by the setup script and are not part of this repository.
 
