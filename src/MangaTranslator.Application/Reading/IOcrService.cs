@@ -21,4 +21,7 @@ public interface IOcrService
     /// <param name="language">The language to read, or null to choose the best reading automatically.</param>
     OcrReading Read(
         PageImage page, IReadOnlyList<PixelBox> regions, Language? language, CancellationToken cancellationToken);
+
+    /// <summary>Frees the memory of the loaded models. They are loaded again when they are needed.</summary>
+    void ReleaseModels();
 }

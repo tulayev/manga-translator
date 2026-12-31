@@ -15,4 +15,7 @@ public sealed record TextRegion(TextRegionKind Kind, PixelBox Box, double Confid
 public interface ITextRegionDetector
 {
     IReadOnlyList<TextRegion> Detect(PageImage page, CancellationToken cancellationToken);
+
+    /// <summary>Frees the memory of the loaded models. They are loaded again when they are needed.</summary>
+    void ReleaseModels();
 }

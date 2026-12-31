@@ -38,13 +38,14 @@ Each licence is checked at its source before a model becomes a default.
 ## Failure handling
 
 - Ollama not reachable, model missing, or no answer within the time limit: the page fails with a specific reason.
+- The model crashes while starting: the request is sent again after 5 seconds, up to 2 times. `gemma4:e2b` reserves more memory than is usually free on a computer with 16 GB, so its start depends on Windows enlarging the page file in time. To lower the need, the reading models are released first (FR-003-13), and the weights are read directly from the file (`use_mmap`), which saves about 2 GB.
 - Loading a model takes several seconds, and far longer on the very first run, so the time limit for the first answer is 5 minutes.
 
 ## Test approach
 
 | Criteria | Test |
 |---|---|
-| AC-004-01 to 06, 08 | Unit tests with a fake model and a fake HTTP server |
+| AC-004-01 to 06, 08, 10 | Unit tests with a fake model and a fake HTTP server |
 | AC-004-07 | Manual check with networking disabled |
 | AC-004-09 | Component test in phase 6 |
 | Choosing the models | Manual, judged by the owner |

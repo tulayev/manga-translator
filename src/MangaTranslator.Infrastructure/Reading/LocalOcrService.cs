@@ -21,6 +21,12 @@ public sealed class LocalOcrService(GeneralTextReader generalReader, JapaneseTex
         return new OcrReading(ReadAs(page, regions, readAs, cancellationToken), language ?? OnlyLanguageOf(readAs));
     }
 
+    public void ReleaseModels()
+    {
+        generalReader.ReleaseModels();
+        japaneseReader.ReleaseModels();
+    }
+
     /// <summary>Reads a few regions with every model. A model that does not know the letters is much less sure.</summary>
     private Language ChooseLanguage(PageImage page, IReadOnlyList<PixelBox> regions, CancellationToken cancellationToken)
     {

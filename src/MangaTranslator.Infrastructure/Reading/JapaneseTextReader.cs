@@ -19,8 +19,8 @@ public sealed class JapaneseTextReader : IDisposable
     private const int FirstTextToken = 5;
     private const int CropMargin = 4;
 
-    private readonly Lazy<InferenceSession> _encoder;
-    private readonly Lazy<InferenceSession> _decoder;
+    private readonly ReleasableModel<InferenceSession> _encoder;
+    private readonly ReleasableModel<InferenceSession> _decoder;
     private readonly Lazy<string[]> _vocabulary;
 
     public JapaneseTextReader(IOptions<ModelFileOptions> options)
@@ -61,13 +61,13 @@ public sealed class JapaneseTextReader : IDisposable
             : new OcrFragment(text, totalConfidence / (tokens.Count - 1), region, region.Height > region.Width);
     }
 
-    public void Dispose()
+    public void ReleaseModels()
     {
-        foreach (var session in new[] { _encoder, _decoder }.Where(session => session.IsValueCreated))
-        {
-            session.Value.Dispose();
-        }
+        _encoder.Release();
+        _decoder.Release();
     }
+
+    public void Dispose() => ReleaseModels();
 
     private (int Token, double Confidence) NextToken(List<long> tokens, DenseTensor<float> image)
     {

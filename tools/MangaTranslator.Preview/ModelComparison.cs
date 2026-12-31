@@ -83,7 +83,8 @@ internal static class ModelComparison
             },
         };
         return new BlockTranslator(
-            new OllamaTranslationService(client, Options.Create(options)), NullLogger<BlockTranslator>.Instance);
+            new OllamaTranslationService(client, Options.Create(options), NullLogger<OllamaTranslationService>.Instance),
+            NullLogger<BlockTranslator>.Instance);
     }
 
     private static List<TextBlock> BlocksOf(IReadOnlyList<string> texts) =>

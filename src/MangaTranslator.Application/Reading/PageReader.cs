@@ -47,6 +47,13 @@ public sealed class PageReader(ITextRegionDetector detector, IOcrService ocr, Re
         return [.. blocks.Select(MarkDoubtful)];
     }
 
+    /// <summary>Makes room for the translation model. Reading another page loads the models again.</summary>
+    public void ReleaseModels()
+    {
+        detector.ReleaseModels();
+        ocr.ReleaseModels();
+    }
+
     private TextBlock MarkDoubtful(TextBlock block)
     {
         if (block.DetectionConfidence < limits.MinDetectionConfidence)

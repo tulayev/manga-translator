@@ -19,7 +19,7 @@ public sealed class ComicTextRegionDetector(IOptions<ModelFileOptions> options) 
     private const double DuplicateOverlap = 0.6;
     private const double MinShareInsideBubble = 0.7;
 
-    private readonly Lazy<InferenceSession> _session = new(
+    private readonly ReleasableModel<InferenceSession> _session = new(
         () => new InferenceSession(Path.Combine(options.Value.RootPath, "detection", "comic-detector.onnx")));
 
     public IReadOnlyList<TextRegion> Detect(PageImage page, CancellationToken cancellationToken)
@@ -39,13 +39,9 @@ public sealed class ComicTextRegionDetector(IOptions<ModelFileOptions> options) 
         })];
     }
 
-    public void Dispose()
-    {
-        if (_session.IsValueCreated)
-        {
-            _session.Value.Dispose();
-        }
-    }
+    public void ReleaseModels() => _session.Release();
+
+    public void Dispose() => _session.Dispose();
 
     private List<Detection> Run(PageImage page)
     {

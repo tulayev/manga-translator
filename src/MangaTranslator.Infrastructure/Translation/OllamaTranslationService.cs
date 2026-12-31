@@ -5,19 +5,25 @@ using System.Text.Json.Nodes;
 using MangaTranslator.Application.Translation;
 using MangaTranslator.Domain.Projects;
 using MangaTranslator.Infrastructure.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace MangaTranslator.Infrastructure.Translation;
 
 /// <summary>Translates with a model that runs in Ollama on this computer.</summary>
-public sealed class OllamaTranslationService(HttpClient httpClient, IOptions<OllamaOptions> options)
+public sealed class OllamaTranslationService(
+    HttpClient httpClient, IOptions<OllamaOptions> options, ILogger<OllamaTranslationService> logger)
     : ITranslationService
 {
     private const int MaxAnswerTokens = 400;
     private const double RetryTemperature = 0.4;
+    private const int MaxStarts = 3;
 
     /// <summary>Part of the error Ollama reports when it stops a model that repeats itself endlessly.</summary>
     private const string EndlessAnswerError = "token repeat limit";
+
+    /// <summary>Part of the error Ollama reports when the program that runs the model has crashed.</summary>
+    private const string CrashedModelError = "process has terminated";
 
     public async Task<string> TranslateAsync(TranslationRequest request, CancellationToken cancellationToken)
     {
@@ -28,7 +34,7 @@ public sealed class OllamaTranslationService(HttpClient httpClient, IOptions<Oll
         var body = CreateBody(request, model);
         try
         {
-            using var response = await httpClient.PostAsJsonAsync("api/chat", body, cancellationToken);
+            using var response = await SendAsync(body, model.Name, cancellationToken);
             if (response.StatusCode is HttpStatusCode.NotFound)
             {
                 throw new TranslationUnavailableException(
@@ -60,6 +66,29 @@ public sealed class OllamaTranslationService(HttpClient httpClient, IOptions<Oll
         }
     }
 
+    /// <summary>
+    /// Sends the request again when the model crashed. This happens while it starts on a computer with little free
+    /// memory, and usually works a moment later, when Windows has enlarged its page file.
+    /// </summary>
+    private async Task<HttpResponseMessage> SendAsync(JsonObject body, string model, CancellationToken cancellationToken)
+    {
+        for (var start = 1; ; start++)
+        {
+            var response = await httpClient.PostAsJsonAsync("api/chat", body, cancellationToken);
+            if (response.StatusCode is not HttpStatusCode.InternalServerError || start == MaxStarts
+                || !(await response.Content.ReadAsStringAsync(cancellationToken))
+                    .Contains(CrashedModelError, StringComparison.Ordinal))
+            {
+                return response;
+            }
+
+            response.Dispose();
+            logger.LogWarning(
+                "The translation model {Model} crashed in start {Start} of {MaxStarts}", model, start, MaxStarts);
+            await Task.Delay(options.Value.RestartDelay, cancellationToken);
+        }
+    }
+
     private static JsonObject CreateBody(TranslationRequest request, TranslationModelOptions model)
     {
         var isGeneral = model.PromptStyle is PromptStyle.General;
@@ -87,6 +116,9 @@ public sealed class OllamaTranslationService(HttpClient httpClient, IOptions<Oll
                 ["temperature"] = request.Attempt == 1 ? 0 : RetryTemperature,
                 ["seed"] = request.Attempt,
                 ["num_predict"] = MaxAnswerTokens,
+
+                // Reads the weights from the file instead of a copy, which saves about 2 GB of memory.
+                ["use_mmap"] = true,
             },
         };
         if (model.PromptStyle is not PromptStyle.TranslateGemma)

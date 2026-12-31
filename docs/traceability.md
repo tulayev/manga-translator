@@ -67,6 +67,7 @@ Statuses: Planned, Implemented, Verified.
 | FR-003-10 | Automated: AC-003-07 | 3 | Verified |
 | FR-003-11 | Automated: AC-003-08 | 4 | Planned |
 | FR-003-12 | Automated: AC-003-09 | 4 | Planned |
+| FR-003-13 | Automated: AC-003-10 | 3 | Verified |
 | FR-004-01 | Automated: AC-004-01 | 3 | Verified |
 | FR-004-02 | Manual: AC-004-07 | 3 | Planned |
 | FR-004-03 | Automated: AC-004-02 | 3 | Verified |
@@ -75,7 +76,7 @@ Statuses: Planned, Implemented, Verified.
 | FR-004-06 | Automated: AC-004-03 | 3 | Verified |
 | FR-004-07 | Automated: AC-004-04 | 3 | Verified |
 | FR-004-08 | Automated: AC-004-01 | 3 | Verified |
-| FR-004-09 | Automated: AC-004-05 | 3 | Verified |
+| FR-004-09 | Automated: AC-004-05, AC-004-10 | 3 | Verified |
 | FR-004-10 | Automated: request test for fixed seed and temperature; manual: translate the same page twice | 3 | Implemented |
 | FR-004-11 | Automated: AC-004-06 | 3 | Verified |
 | FR-004-12 | Manual: licence of each default model checked at its source and recorded in a decision | 3 | Verified |

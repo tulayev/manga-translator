@@ -4,6 +4,7 @@ using MangaTranslator.Application.Translation;
 using MangaTranslator.Domain.Projects;
 using MangaTranslator.Infrastructure.Configuration;
 using MangaTranslator.Infrastructure.Translation;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace MangaTranslator.UnitTests.Translation;
@@ -85,6 +86,29 @@ public sealed class OllamaTranslationServiceTests
         var failure = await Assert.ThrowsAsync<TranslationUnavailableException>(() => SendAsync(Language.Russian));
 
         Assert.Contains("out of memory", failure.Message);
+        Assert.Equal(1, _ollama.Requests);
+    }
+
+    [Theory]
+    [Trait("Requirement", "FR-004-09")]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    public async Task Starts_a_crashed_model_again_up_to_two_times(int crashes, bool succeeds)
+    {
+        _ollama.Crashes = crashes;
+
+        var translation = Service().TranslateAsync(Request(Language.Uzbek), CancellationToken.None);
+
+        if (succeeds)
+        {
+            Assert.Equal("salom", await translation);
+        }
+        else
+        {
+            await Assert.ThrowsAsync<TranslationUnavailableException>(() => translation);
+        }
+
+        Assert.Equal(3, _ollama.Requests);
     }
 
     private static TranslationRequest Request(Language target, int attempt = 1) =>
@@ -100,18 +124,25 @@ public sealed class OllamaTranslationServiceTests
         new HttpClient(_ollama, disposeHandler: false) { BaseAddress = new Uri("http://ollama.test") },
         Options.Create(new OllamaOptions
         {
+            RestartDelay = TimeSpan.Zero,
             ModelsByTargetLanguage =
             {
                 ["ru"] = new TranslationModelOptions { Name = "russian-model", PromptStyle = PromptStyle.TranslateGemma },
                 ["uz"] = new TranslationModelOptions { Name = "uzbek-model" },
             },
-        }));
+        }),
+        NullLogger<OllamaTranslationService>.Instance);
 
     private sealed class FakeOllama : HttpMessageHandler
     {
         public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 
         public Exception? Failure { get; set; }
+
+        /// <summary>The number of requests that fail, before the model starts.</summary>
+        public int Crashes { get; set; }
+
+        public int Requests { get; private set; }
 
         public string Answer { get; set; } = """{"message":{"content":"{\"translation\":\"salom\"}"}}""";
 
@@ -121,6 +152,14 @@ public sealed class OllamaTranslationServiceTests
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
             LastBody = await request.Content!.ReadAsStringAsync(cancellationToken);
+            if (++Requests <= Crashes)
+            {
+                return new HttpResponseMessage(HttpStatusCode.InternalServerError)
+                {
+                    Content = new StringContent("""{"error":"llama-server process has terminated: CUDA error"}"""),
+                };
+            }
+
             return Failure is null
                 ? new HttpResponseMessage(Status)
                 {

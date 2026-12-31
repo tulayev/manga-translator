@@ -8,5 +8,6 @@
 - [x] T06 (FR-003-06, 08) Grouping, with tests for AC-003-05
 - [x] T07 (FR-003-07) Reading order, with tests for AC-003-04
 - [x] T08 (FR-003-09) Review rules, with tests for AC-003-06
+- [x] T08a (FR-003-13) Release the reading models before translation, with tests for AC-003-10
 - [ ] T09 (FR-003-11) Tall pages, with tests for AC-003-08, in phase 4
 - [ ] T10 (FR-003-12) Light text on dark, with tests for AC-003-09, in phase 4

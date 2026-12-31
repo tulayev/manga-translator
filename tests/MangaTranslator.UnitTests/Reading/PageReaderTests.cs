@@ -41,6 +41,10 @@ public sealed class PageReaderTests
     {
         public IReadOnlyList<TextRegion> Detect(PageImage page, CancellationToken cancellationToken) =>
             [new TextRegion(TextRegionKind.Free, new PixelBox(0, 0, 5, 5), confidence, null)];
+
+        public void ReleaseModels()
+        {
+        }
     }
 
     private sealed class FakeOcr(OcrFragment[] fragments) : IOcrService
@@ -48,5 +52,9 @@ public sealed class PageReaderTests
         public OcrReading Read(
             PageImage page, IReadOnlyList<PixelBox> regions, Language? language, CancellationToken cancellationToken) =>
             new([fragments], language);
+
+        public void ReleaseModels()
+        {
+        }
     }
 }

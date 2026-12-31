@@ -49,6 +49,7 @@ None in phase 3. Blocks are stored in the database from phase 5, when jobs use t
 | Criteria | Test |
 |---|---|
 | AC-003-03, 04, 05, 06 | Unit tests on our own logic with fake readings |
+| AC-003-10 | Unit test on the order of the steps, and a model test that reads a page again after the release |
 | AC-003-01, 02, 07 | Model tests: real models on small pages drawn by the tests |
 | AC-003-08, 09 | Phase 4 |
 

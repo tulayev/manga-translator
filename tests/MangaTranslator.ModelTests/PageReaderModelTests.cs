@@ -58,6 +58,22 @@ public sealed class PageReaderModelTests(LocalModels models) : IClassFixture<Loc
         Assert.Empty(models.Reader.Read(drawing.ToPage(), null, CancellationToken.None).Regions);
     }
 
+    [Fact]
+    [Trait("Requirement", "FR-003-13")]
+    public void Reads_the_same_text_after_the_models_were_released()
+    {
+        using var drawing = new DrawnPage(900, 1200);
+        drawing.Artwork(40, 620, 860, 1160);
+        drawing.Text(450, 300, 44, "DON'T BE", "AFRAID, MARK!");
+        var page = drawing.ToPage();
+        var before = Read(page).Blocks.Select(block => (block.SourceText, block.Box, block.ReadingConfidence)).ToList();
+
+        models.Reader.ReleaseModels();
+
+        Assert.NotEmpty(before);
+        Assert.Equal(before, Read(page).Blocks.Select(block => (block.SourceText, block.Box, block.ReadingConfidence)));
+    }
+
     private (Language? Language, IReadOnlyList<TextBlock> Blocks) Read(PageImage page)
     {
         var reading = models.Reader.Read(page, null, CancellationToken.None);

@@ -35,6 +35,9 @@ public sealed class TranslatePageHandler(
             ? SourceLanguageDetector.Detect(reading.Texts)
             : new LanguageGuess(source, true);
         var blocks = reader.CreateBlocks(page, reading, guess.Language ?? Language.English, cancellationToken);
+
+        // On a computer with 16 GB, the translation model may fail to start while the reading models are still loaded.
+        reader.ReleaseModels();
         var readingTime = clock.Elapsed;
 
         clock.Restart();

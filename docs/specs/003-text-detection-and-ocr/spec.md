@@ -28,6 +28,7 @@ The application finds the text on a page, reads it, and recognises its language.
 | FR-003-10 | A page without text is a normal result with no blocks. | 3 |
 | FR-003-11 | Very tall pages are read completely, without cutting text in half or reporting it twice. | 4 |
 | FR-003-12 | Light text on a dark background is read. | 4 |
+| FR-003-13 | The reading models do not stay in memory while a page is translated, so that the translation model can start on a computer with 16 GB. | 3 |
 
 ## Acceptance criteria
 
@@ -71,6 +72,11 @@ The application finds the text on a page, reads it, and recognises its language.
 **AC-003-09** (FR-003-12)
 - Given white text in a black bubble
 - Then it is read correctly
+
+**AC-003-10** (FR-003-13)
+- When the text of a page has been read
+- Then the reading models are released before the first block is translated
+- And the next page is read with the same result as before
 
 ## Edge cases
 

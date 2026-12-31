@@ -30,7 +30,7 @@ public sealed class GeneralTextReader(IOptions<ModelFileOptions> options) : IDis
         TextScore = 0,   // Doubtful readings are reported and marked for review instead of being lost.
     };
 
-    private readonly ConcurrentDictionary<string, Lazy<RapidOcr>> _readers = new();
+    private readonly ConcurrentDictionary<string, ReleasableModel<RapidOcr>> _readers = new();
 
     public IReadOnlyList<IReadOnlyList<OcrFragment>> Read(
         PageImage page, IReadOnlyList<PixelBox> regions, Language language, CancellationToken cancellationToken)
@@ -39,13 +39,15 @@ public sealed class GeneralTextReader(IOptions<ModelFileOptions> options) : IDis
         return [.. regions.Select(region => ReadRegion(page, region, model, cancellationToken))];
     }
 
-    public void Dispose()
+    public void ReleaseModels()
     {
-        foreach (var reader in _readers.Values.Where(reader => reader.IsValueCreated))
+        foreach (var reader in _readers.Values)
         {
-            reader.Value.Dispose();
+            reader.Release();
         }
     }
+
+    public void Dispose() => ReleaseModels();
 
     private static string ModelFor(Language language) => language switch
     {
@@ -85,7 +87,7 @@ public sealed class GeneralTextReader(IOptions<ModelFileOptions> options) : IDis
                 fragment.Text.Length > 1 || fragment.Confidence >= MinSingleCharacterConfidence);
     }
 
-    private RapidOcr ReaderFor(string model) => _readers.GetOrAdd(model, name => new Lazy<RapidOcr>(() =>
+    private RapidOcr ReaderFor(string model) => _readers.GetOrAdd(model, name => new ReleasableModel<RapidOcr>(() =>
     {
         var bundled = Path.Combine(AppContext.BaseDirectory, "ocr");
         var folder = Path.Combine(options.Value.RootPath, "ocr", "general", name);

@@ -53,12 +53,32 @@ public sealed class TranslatePageHandlerTests : IDisposable
         Assert.Equal(page.Pixels, result.Image.Pixels);
     }
 
+    [Fact]
+    [Trait("Requirement", "FR-003-13")]
+    public async Task Releases_the_reading_models_before_translating()
+    {
+        using var drawing = new DrawnPage(400, 200);
+        var recognition = new FakeRecognition("HELLO THERE", drawing.Text(200, 100, 30, "HELLO THERE"));
+        var releasesBeforeTranslation = 0;
+
+        await HandleAsync(drawing.ToPage(), recognition, _ =>
+        {
+            releasesBeforeTranslation = recognition.Releases;
+            return Task.FromResult("Привет");
+        });
+
+        Assert.Equal(2, releasesBeforeTranslation); // The detector and the OCR, both played by the same fake.
+    }
+
     public void Dispose() => _renderer.Dispose();
 
     private Task<TranslatedPage> HandleAsync(
-        PageImage page, string source, PixelBox? area, Func<TranslationRequest, Task<string>> translate)
+        PageImage page, string source, PixelBox? area, Func<TranslationRequest, Task<string>> translate) =>
+        HandleAsync(page, new FakeRecognition(source, area), translate);
+
+    private Task<TranslatedPage> HandleAsync(
+        PageImage page, FakeRecognition recognition, Func<TranslationRequest, Task<string>> translate)
     {
-        var recognition = new FakeRecognition(source, area);
         var handler = new TranslatePageHandler(
             new PageReader(recognition, recognition, new ReadingLimits()),
             new BlockTranslator(new FakeModel(translate), NullLogger<BlockTranslator>.Instance),
@@ -69,12 +89,16 @@ public sealed class TranslatePageHandlerTests : IDisposable
 
     private sealed class FakeRecognition(string text, PixelBox? area) : ITextRegionDetector, IOcrService
     {
+        public int Releases { get; private set; }
+
         public IReadOnlyList<TextRegion> Detect(PageImage page, CancellationToken cancellationToken) =>
             area is { } box ? [new TextRegion(TextRegionKind.Free, box, 1, null)] : [];
 
         public OcrReading Read(
             PageImage page, IReadOnlyList<PixelBox> regions, Language? language, CancellationToken cancellationToken) =>
             new([.. regions.Select(region => new[] { new OcrFragment(text, 1, region, false) })], language);
+
+        public void ReleaseModels() => Releases++;
     }
 
     private sealed class FakeModel(Func<TranslationRequest, Task<string>> translate) : ITranslationService

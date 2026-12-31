@@ -16,6 +16,9 @@ public sealed class OllamaOptions
 
     /// <summary>Loading a model for the first time can take minutes.</summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>The wait before a model that crashed is started again.</summary>
+    public TimeSpan RestartDelay { get; set; } = TimeSpan.FromSeconds(5);
 }
 
 public sealed class TranslationModelOptions
