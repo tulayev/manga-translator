@@ -53,6 +53,15 @@ public sealed class TranslationCheckerTests
         Assert.Null(TranslationChecker.Accept("Don't be afraid!", answer, Language.English, Language.Uzbek));
 
     [Theory]
+    [InlineData("You idiot! Do you have any idea how worried I was?", "Sen, sen, sen, sen, sen, sen, sen,", false)]
+    [InlineData("Think happy thoughts! Do it right now!", "Men buni, men buni, men buni, men buni, men buni", false)]
+    [InlineData("No, no, no, no, no!", "Yoʻq, yoʻq, yoʻq, yoʻq, yoʻq, yoʻq!", true)]
+    [InlineData("Run away from here!", "Qoch, qoch, qoch bu yerdan!", true)]
+    public void Refuses_a_stuck_answer_but_not_a_repeated_source(string source, string answer, bool isAccepted) =>
+        Assert.Equal(isAccepted, TranslationChecker.Accept(
+            source, answer, Language.English, Language.Uzbek) is not null);
+
+    [Theory]
     [InlineData("OK, пошли!", true)]
     [InlineData("Не бoйся, Dенджи!", false)]
     public void Allows_latin_words_but_not_mixed_ones_in_russian(string answer, bool isAccepted) =>

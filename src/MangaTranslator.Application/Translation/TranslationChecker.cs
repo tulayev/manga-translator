@@ -21,6 +21,7 @@ public static partial class TranslationChecker
     {
         var text = RemoveAddedQuotes(source, answer.Trim());
         if (text.Contains("\n\n", StringComparison.Ordinal) || Explanations().IsMatch(text)
+            || (StuckRepetition().IsMatch(text) && !SourceRepetition().IsMatch(source))
             || (CodeCharacters().IsMatch(text) && !CodeCharacters().IsMatch(source)))
         {
             return null;
@@ -75,6 +76,13 @@ public static partial class TranslationChecker
     // Without the Uzbek signs ʻ and ʼ, because spelling them differently does not make a text translated.
     private static string LettersOf(string text) => string.Concat(text.Where(character =>
         char.IsLetter(character) && !char.IsBetween(character, '\u02B0', '\u02FF')));
+
+    // A model that is stuck writes the same words until its answer is cut off.
+    [GeneratedRegex(@"(?<!\w)(\w[^\n]{0,40}?)(?:\W*\s\W*\1){4,}(?!\w)", RegexOptions.IgnoreCase)]
+    private static partial Regex StuckRepetition();
+
+    [GeneratedRegex(@"(?<!\w)(\w[^\n]{0,40}?)(?:\W*\s\W*\1){2,}(?!\w)", RegexOptions.IgnoreCase)]
+    private static partial Regex SourceRepetition();
 
     [GeneratedRegex(@"[{}<>\[\]=\\]|```")]
     private static partial Regex CodeCharacters();

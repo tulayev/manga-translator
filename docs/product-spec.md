@@ -29,7 +29,7 @@ Upload a page or a whole manga, choose a language, and get the same manga back w
 
 | Area | Included |
 |---|---|
-| Target languages | English, Russian, Uzbek (Latin alphabet) |
+| Target languages | English, Russian, Uzbek (Latin alphabet, experimental) |
 | Source languages | Japanese and English are the priority. Russian, Uzbek, Korean and Chinese are best effort. |
 | Input | PNG, JPEG, WebP, ZIP/CBZ, RAR/CBR, PDF |
 | Output | Single image, CBZ, PDF |
@@ -73,7 +73,6 @@ Speed targets are deliberately missing. They will be set after real measurements
 
 | Question | Resolved in |
 |---|---|
-| Which model gives acceptable Uzbek? See [decision 0004](decisions/0004-local-translation-runtime.md). | Phase 3, by the owner reviewing samples |
 | What processing time per page is realistic on CPU and on GPU? | Phase 3, by measurement |
 
 ## Glossary

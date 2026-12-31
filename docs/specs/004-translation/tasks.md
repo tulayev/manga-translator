@@ -7,4 +7,6 @@
 - [x] T05 (FR-004-09) Failure reasons, with tests for AC-004-05
 - [ ] T06 (FR-004-12) Comparison command, fixed lines and licence check of every candidate
 - [ ] T07 (FR-004-12) Owner judges the results; record the decision and set the defaults
+- [x] T07a (FR-004-05, 12) Uzbek judged and recorded in decision 0010, default set, and repeated answers refused, with tests for AC-004-08
 - [ ] T08 (FR-004-02) Manual check without internet access, AC-004-07
+- [ ] T09 (FR-004-13) Label for Uzbek in the web app, with a test for AC-004-09 (phase 6)

@@ -20,7 +20,7 @@ Each text block is translated on the user's own computer into English, Russian o
 | FR-004-02 | Text is sent only to the translation model on the user's own computer or server. | 3 |
 | FR-004-03 | A block that is already in the target language stays unchanged. | 3 |
 | FR-004-04 | A block without words, such as "...", "!?" or a number, stays unchanged. | 3 |
-| FR-004-05 | A translation is refused when it is empty, contains explanations, keeps the source text, uses the wrong alphabet or is far too long. | 3 |
+| FR-004-05 | A translation is refused when it is empty, contains explanations, repeats itself endlessly, keeps the source text, uses the wrong alphabet or is far too long. | 3 |
 | FR-004-06 | A refused translation is tried again up to 2 times. After that, the block is marked for review and the original text stays on the page. | 3 |
 | FR-004-07 | Uzbek is written in the Latin alphabet, with the letters oʻ and gʻ always written the same way. | 3 |
 | FR-004-08 | The model can be set separately for each target language. | 3 |
@@ -28,6 +28,7 @@ Each text block is translated on the user's own computer into English, Russian o
 | FR-004-10 | The same text, settings and model give the same translation. | 3 |
 | FR-004-11 | Text from a page is only ever treated as text to translate, even when it looks like an instruction. | 3 |
 | FR-004-12 | Every model used by default allows commercial use. | 3 |
+| FR-004-13 | Uzbek is offered as experimental. The app says so wherever a target language is chosen. | 6 |
 
 ## Acceptance criteria
 
@@ -64,6 +65,14 @@ Each text block is translated on the user's own computer into English, Russian o
 - When a page is translated with internet access blocked
 - Then it succeeds
 
+**AC-004-08** (FR-004-05)
+- Given an answer that repeats the same words 5 times or more in a row
+- Then it is refused, unless the original text repeats itself too
+
+**AC-004-09** (FR-004-13)
+- When a user chooses a target language
+- Then Uzbek is marked as experimental, and English and Russian are not
+
 ## Choosing the models
 
 The choice is made from a fixed set of about 20 manga-style lines, including short exclamations, questions, slang, names and longer sentences. Every candidate translates the same lines.
@@ -78,6 +87,8 @@ The choice is made from a fixed set of about 20 manga-style lines, including sho
 - A model is acceptable when at least 80% of its lines are good or understandable. Among acceptable models, the better one wins, then the faster one.
 - If no model is acceptable for Uzbek, the owner decides whether Uzbek is offered as experimental or postponed.
 - The result is recorded as a decision.
+
+**Result for Uzbek:** no model was acceptable. The owner chose to offer it as experimental, with `gemma4:e2b`. See [decision 0010](../../decisions/0010-uzbek-as-experimental.md).
 
 ## Edge cases
 

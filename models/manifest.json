@@ -154,6 +154,7 @@
     }
   ],
   "ollamaModels": [
-    "translategemma:4b"
+    "translategemma:4b",
+    "gemma4:e2b"
   ]
 }
