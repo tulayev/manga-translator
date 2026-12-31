@@ -36,11 +36,11 @@ public sealed class SkiaTranslatedTextRenderer : ITranslatedTextRenderer, IDispo
     {
         lock (_shaperLock)
         {
-            return (_shaper.Shape(text, _measuringFont).Width / MeasuringSize) + StrokeToFontSize;
+            return (_shaper.Shape(ToDrawnText(text), _measuringFont).Width / MeasuringSize) + StrokeToFontSize;
         }
     }
 
-    public bool HasAllCharacters(string text) => _typeface.ContainsGlyphs(text);
+    public bool HasAllCharacters(string text) => _typeface.ContainsGlyphs(ToDrawnText(text));
 
     public PageImage Draw(PageImage page, IReadOnlyList<(FittedText Text, PixelColor Color)> texts)
     {
@@ -79,14 +79,18 @@ public sealed class SkiaTranslatedTextRenderer : ITranslatedTextRenderer, IDispo
         stroke.StrokeJoin = SKStrokeJoin.Round;
         foreach (var line in text.Lines)
         {
+            var drawnText = ToDrawnText(line.Text);
             var left = line.CenterX - (WidthOf(line.Text) * text.FontSize / 2);
             lock (_shaperLock)
             {
-                canvas.DrawShapedText(_shaper, line.Text, (float)left, (float)line.Baseline, font, fill);
-                canvas.DrawShapedText(_shaper, line.Text, (float)left, (float)line.Baseline, font, stroke);
+                canvas.DrawShapedText(_shaper, drawnText, (float)left, (float)line.Baseline, font, fill);
+                canvas.DrawShapedText(_shaper, drawnText, (float)left, (float)line.Baseline, font, stroke);
             }
         }
     }
+
+    /// <summary>The font leaves a gap as wide as a letter around the Uzbek ʻ. The quotation mark ‘ looks the same without it.</summary>
+    private static string ToDrawnText(string text) => text.Replace('ʻ', '‘');
 
     // Without hinting and with subpixel positions, widths grow evenly with the size.
     private SKFont CreateFont(float size) => new(_typeface, size)

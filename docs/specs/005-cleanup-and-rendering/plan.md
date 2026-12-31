@@ -38,7 +38,7 @@ Fitting is decided before cleaning is applied, so that a text that does not fit 
 
 ## Font
 
-Pangolin, under the SIL Open Font License, bundled with its licence. Of five free comic-style fonts with Russian letters (Pangolin, Comic Relief, Balsamiq Sans, Neucha and Shantell Sans), it is the only one that has the Uzbek ʻ (U+02BB). A test checks that every required letter is there. The owner approved it, together with capitals and the text size, after seeing the first results on 2026-12-30.
+Pangolin, under the SIL Open Font License, bundled with its licence. Of five free comic-style fonts with Russian letters (Pangolin, Comic Relief, Balsamiq Sans, Neucha and Shantell Sans), it is the only one that has the Uzbek ʻ (U+02BB). That sign has a gap as wide as a letter around it in this font, so it is drawn with the shape of ‘ (U+2018). The stored text keeps ʻ. A test checks that every required letter is there. The owner approved it, together with capitals and the text size, after seeing the first results on 2026-12-30.
 
 ## Test approach
 

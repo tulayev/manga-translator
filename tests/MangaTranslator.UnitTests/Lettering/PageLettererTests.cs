@@ -149,6 +149,13 @@ public sealed class PageLettererTests : IDisposable
     [InlineData("OʻGʻSHCH SANʼAT .,!?…:;-–—()\"'«»“”„‘’")]
     public void The_font_has_every_letter(string characters) => Assert.True(_renderer.HasAllCharacters(characters));
 
+    [Theory]
+    [Trait("Requirement", "NFR-11")]
+    [InlineData("QOʻRQMA", "QORQMA")]
+    [InlineData("GʻOZ", "GOZ")]
+    public void The_uzbek_sign_leaves_no_gap_in_a_word(string word, string withoutSign) =>
+        Assert.InRange(_renderer.WidthOf(word) - _renderer.WidthOf(withoutSign), 0.1, 0.3);
+
     [Fact]
     [Trait("Requirement", "FR-005-11")]
     public void Text_is_drawn_in_capitals()
